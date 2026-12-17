@@ -81,9 +81,9 @@ Address base implementation is already integrated (commit e0eecd3). The Address 
 ## Carl — Persistence lifecycle and validation
 
 Required:
-- [ ] Populate Customer.createdAt on initial persistence (e.g. @PrePersist); preserve creation time on updates.
-- [ ] Test timestamp creation and preservation.
-- [ ] Verify mandatory fields, lengths and unique email against the database schema with automated tests.
+- [x] Populate Customer.createdAt on initial persistence (e.g. @PrePersist); preserve creation time on updates.
+- [x] Test timestamp creation and preservation.
+- [x] Verify mandatory fields, lengths and unique email against the database schema with automated tests.
 
 Team enhancement:
 - [ ] Add appropriate Jakarta Bean Validation annotations to the three entities, aligned with the workshop constraints; test invalid values. Coordinate changes with entity owners. Do not duplicate their column mappings.
