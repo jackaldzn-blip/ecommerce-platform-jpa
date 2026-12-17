@@ -8,7 +8,7 @@ This is the single task checklist. Everyone implements and tests their own work,
 | --- | --- | --- | --- |
 | Anas | @jackaldzn-blip | feature/jpa-part1-relationships | Setup, owning-side mappings, association lifecycle, integration |
 | Jay | @JayB111 | feature/jpa-part1-customer | Customer entity and repository |
-| Tuku | @tukue | feature/part1-user-profile | UserProfile entity and repository |
+| Tuku | @tukue | feature/jpa-part1-user-profile | UserProfile entity and repository |
 | Padma | @Padmaqaauto | feature/jpa-part1-address | Address entity and repository |
 | Carl | @Matojotam | feature/jpa-part1-lifecycle-validation | Customer creation timestamp and entity validation |
 
@@ -22,7 +22,7 @@ Required:
 - [x] Verify H2 application-context test.
 - [x] Verify MySQL 8.4.9 connection and application startup using the mysql profile (17 December 2026).
 - [x] Configure CI and verify a successful build on feature/jpa-part1.
-- [ ] Re-run the initial main CI build, which failed downloading Maven before compilation.
+- [x] Verify a successful subsequent main CI build (initial Maven download failure resolved in later runs).
 - [ ] Confirm collaborator write access and share repository with instructor.
 - [ ] Map Customer.address as mandatory unidirectional One-to-One using address_id.
 - [ ] Map Customer.profile as optional owning-side One-to-One using profile_id; coordinate inverse mapping with Tuku.
@@ -35,10 +35,12 @@ Optional:
 ## Jay — Customer
 
 Required:
-- [ ] Map customers table, IDENTITY primary key, firstName and lastName mandatory (100), email mandatory and unique (150), and Instant createdAt. Carl owns timestamp callback; Anas owns relationship fields.
-- [ ] Implement CustomerRepository extending JpaRepository<Customer, Long>.
-- [ ] Query by unique email, case-insensitive last name and address city.
-- [ ] Write automated customer persistence and repository tests.
+- [x] Map customers table, IDENTITY primary key, firstName and lastName mandatory (100), email mandatory and unique (150), and Instant createdAt. Carl owns timestamp callback; Anas owns relationship fields.
+- [x] Implement CustomerRepository extending JpaRepository<Customer, Long>.
+- [x] Query by unique email and case-insensitive last name.
+- [ ] Query by address city after Customer.address is mapped.
+- [x] Write initial automated customer persistence and repository tests (4 tests in PR #2).
+- [ ] Extend tests to cover remaining queries and update fixtures for mandatory address.
 
 Optional:
 - [ ] Query by email keyword, creation date after/between, count by address city, exists by email.
@@ -57,7 +59,7 @@ Optional:
 - [x] Query non-null bio, nickname prefix, count by phone prefix; test these queries.
 - Profile creation-date query is conditional and not applicable to the specified model (no createdAt field).
 
-Verification: `bash ./mvnw clean verify` passed on Java 25 (13 tests total, including 12 profile tests; no failures/errors/skips). Profile tests cover persistence and updates, duplicate nicknames, required and optional queries, null constraints and column length boundaries. The inverse relationship awaits Jay's Customer entity and Anas's owning-side mapping.
+Verification: `bash ./mvnw clean verify` passed on Java 25 (13 tests total, including 12 profile tests; no failures/errors/skips). Profile tests cover persistence and updates, duplicate nicknames, required and optional queries, null constraints and column length boundaries. PR #1 merged; the inverse relationship awaits Anas's owning-side mapping. Use the standardized branch name for follow-up work; the merged PR used feature/part1-user-profile.
 
 ## Padma — Address
 
@@ -72,6 +74,8 @@ Optional:
 - [ ] Implement count of customers by zip code in CustomerRepository in coordination with Jay after Customer.address exists.
 - [x] Test implemented optional queries.
 
+Address base implementation is already integrated (commit e0eecd3). The Address entity includes @NotBlank on street, city and zipCode; Carl should retain these annotations and coordinate negative validation tests with Padma.
+
 ## Carl — Persistence lifecycle and validation
 
 Required:
@@ -85,10 +89,10 @@ Team enhancement:
 ## Implementation and merge order
 
 1. Anas prepares the common baseline on main and creates feature/jpa-part1 (completed).
-2. Jay, Tuku and Padma submit standalone entity/repository work first. Defer relationship-dependent queries and tests until their paths exist; do not merge a repository method whose property path is absent.
+2. Base entity/repository work is integrated (Jay PR #2, Tuku PR #1, Padma commit e0eecd3). Defer relationship-dependent queries and tests until their paths exist; do not merge a repository method whose property path is absent.
 3. Carl adds the timestamp callback after the Customer fields exist, before timestamp-dependent persistence tests. Anas adds owning-side associations after base entities are present. Tuku then adds the inverse mapping. Coordinate Customer test fixtures so mandatory addresses are supplied once the relationship exists.
 4. Jay and Padma finish relationship-dependent queries; Carl adds validation once entity mappings are stable. Everyone runs the complete test suite and reviews another member's code.
-5. Anas verifies the final generated schema, application startup and tests, then opens the final PR from feature/jpa-part1 to main.
+5. Anas verifies the final generated schema, application startup and tests, then completes the final PR #3 from feature/jpa-part1 to main. Keep that PR open and unmerged until all required work and final verification are complete.
 
 ## Definition of done
 
