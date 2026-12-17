@@ -34,19 +34,19 @@ Optional:
 
 Relationship implementation: Customer stores both unique foreign keys. Address is mandatory; profile is optional. Saving or deleting a customer also saves or deletes its associated records. Removing or replacing an association deletes the previous associated record, since each address and profile belongs to one customer in this workshop. Nine persistence tests cover foreign keys, optional associations, uniqueness and automatic deletion. Java 25 Maven CI passed for the implementation (GitHub Actions run 50032302857); PR #4 was approved and merged; combined integration CI passed (run 50035440484). Tuku implements the reference from UserProfile back to Customer; Carl implements timestamps and validation.
 
-## Jay — Customer
+## ## Jay — Customer
 
 Required:
 - [x] Map customers table, IDENTITY primary key, firstName and lastName mandatory (100), email mandatory and unique (150), and Instant createdAt. Carl owns timestamp callback; Anas owns relationship fields.
 - [x] Implement CustomerRepository extending JpaRepository<Customer, Long>.
 - [x] Query by unique email and case-insensitive last name.
-- [ ] Query by address city after Customer.address is mapped.
+- [x] Query by address city after Customer.address is mapped.
 - [x] Write initial automated customer persistence and repository tests (4 tests in PR #2).
-- [ ] Extend tests to cover remaining queries. The relationship contribution supplies a mandatory address in the existing customer test fixture.
+- [x] Extend tests to cover remaining queries. The relationship contribution supplies a mandatory address in the existing customer test fixture.
 
 Optional:
-- [ ] Query by email keyword, creation date after/between, count by address city, exists by email.
-- [ ] Test all implemented optional queries.
+- [x] Query by email keyword, creation date after/between, count by address city, exists by email.
+- [x] Test all implemented optional queries.
 
 ## Tuku — UserProfile
 
@@ -73,7 +73,7 @@ Required:
 
 Optional:
 - [x] Query by city, street and zip code prefix.
-- [ ] Implement count of customers by zip code in CustomerRepository in coordination with Jay after Customer.address exists.
+- [x] Implement count of customers by zip code in CustomerRepository in coordination with Jay after Customer.address exists.
 - [x] Test implemented optional queries.
 
 Address base implementation is already integrated (commit e0eecd3). The Address entity includes @NotBlank on street, city and zipCode; Carl should retain these annotations and coordinate negative validation tests with Padma.
