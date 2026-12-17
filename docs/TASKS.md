@@ -82,7 +82,7 @@ Team enhancement:
 - [x] Integrate the entity mappings, repositories, relationships and validation.
 - [x] Verify the Maven build and MySQL schema.
 - [x] Merge [PR #3](https://github.com/jackaldzn-blip/ecommerce-platform-jpa/pull/3) into main.
-- [ ] Submit the report and repository link to the instructor (Jay; confirmation pending).
+- [x] Submit the workshop report to the instructor (Jay).
 
 See [WORKSHOP_REPORT.md](WORKSHOP_REPORT.md) for the results and decisions.
 
