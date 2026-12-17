@@ -112,7 +112,7 @@ class UserProfileRepositoryTest {
 
     @Test
     void findsProfilesWithNonNullBio() {
-        UserProfile profileWithBio = repository.save(new UserProfile("testuser1", "+46701234567", "Enjoys hiking and photography."));
+        UserProfile profileWithBio = repository.save(new UserProfile("testuser1", "+46701234567", "developer"));
         UserProfile profileWithEmptyBio = repository.save(new UserProfile("testuser2", "+46731239999", ""));
         repository.save(new UserProfile("testuser3", "+46769999999", null));
         flushAndClear();
