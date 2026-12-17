@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -23,6 +24,13 @@ public class UserProfile {
 
     @Column(length = 500)
     private String bio;
+
+    @OneToOne(mappedBy = "profile")
+    private Customer customer;
+
+    public Customer getCustomer() {
+        return customer;
+    }
 
     protected UserProfile() {
         // Required by JPA.

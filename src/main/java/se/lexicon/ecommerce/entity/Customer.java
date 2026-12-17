@@ -28,5 +28,14 @@ public class Customer {
     void prePersist() {
         this.createdAt = Instant.now();
     }
+
+
+    @OneToOne(optional = false, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "address_id", nullable = false, unique = true)
+    private Address address;
+
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "profile_id", unique = true)
+    private UserProfile profile;
 }
 
