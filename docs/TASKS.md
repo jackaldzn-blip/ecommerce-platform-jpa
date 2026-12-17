@@ -16,7 +16,12 @@ This is the single task checklist. Everyone implements and tests their own work,
 
 Required:
 - [x] Generate Maven project with Spring Initializr and workshop dependencies; commit and push starter.
-- [ ] Verify Java 25 baseline, H2 and MySQL connections, application startup and CI; share repository with instructor.
+- [x] Verify Java 25 baseline: local Maven clean verify passed (1 test, 0 failures/errors/skips; executable JAR packaged).
+- [x] Verify H2 application-context test.
+- [x] Verify MySQL 8.4.9 connection and application startup using the mysql profile (17 December 2026).
+- [x] Configure CI and verify a successful build on feature/jpa-part1.
+- [ ] Re-run the initial main CI build, which failed downloading Maven before compilation.
+- [ ] Confirm collaborator write access and share repository with instructor.
 - [ ] Map Customer.address as mandatory unidirectional One-to-One using address_id.
 - [ ] Map Customer.profile as optional owning-side One-to-One using profile_id; coordinate inverse mapping with Tuku.
 - [ ] Test persistence, foreign keys, mandatory address and optional profile; verify one-to-one uniqueness.
@@ -75,7 +80,7 @@ Team enhancement:
 
 ## Implementation and merge order
 
-1. Anas prepares the common baseline on main and creates feature/jpa-part1.
+1. Anas prepares the common baseline on main and creates feature/jpa-part1 (completed).
 2. Jay, Tuku and Padma submit standalone entity/repository work first. Defer relationship-dependent queries and tests until their paths exist; do not merge a repository method whose property path is absent.
 3. Carl adds the timestamp callback after the Customer fields exist, before timestamp-dependent persistence tests. Anas adds owning-side associations after base entities are present. Tuku then adds the inverse mapping. Coordinate Customer test fixtures so mandatory addresses are supplied once the relationship exists.
 4. Jay and Padma finish relationship-dependent queries; Carl adds validation once entity mappings are stable. Everyone runs the complete test suite and reviews another member's code.

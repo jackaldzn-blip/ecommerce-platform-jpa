@@ -1,6 +1,6 @@
 # E-commerce Platform JPA — Group 4
 
-Spring Boot / Spring Data JPA workshop, Part 1. This project implements the customer, address and user profile persistence foundation with one-to-one relationships.
+Spring Boot / Spring Data JPA workshop, Part 1. The workshop builds the customer, address and user profile persistence foundation with one-to-one relationships. The shared project setup is verified; entity and repository implementation is assigned in the task document.
 
 - [Workshop requirements](docs/WORKSHOP.md)
 - [Task assignments and checklist](docs/TASKS.md)
@@ -32,20 +32,23 @@ On Linux/macOS, use `bash ./mvnw` instead of `.\mvnw.cmd`.
 
 The default H2 in-memory database needs no installation. Data is temporary; the schema is recreated for each application lifecycle. Tests use an isolated H2 database. The application currently has no REST endpoints.
 
-## MySQL development (optional locally; verify before submission)
+## MySQL development
 
 Create a local database named `ecommerce_jpa` and grant your local development user privileges on that database. Do not use a production database. The mysql profile uses Hibernate schema update for development only.
 
-Set environment variables in PowerShell (replace placeholders with your own local credentials):
+Set environment variables in PowerShell. Use your own local database username and enter its password at the credential prompt:
 
 ```powershell
-$env:DB_URL = "jdbc:mysql://localhost:3306/ecommerce_jpa"
+$env:DB_URL = "jdbc:mysql://127.0.0.1:3306/ecommerce_jpa"
 $env:DB_USERNAME = "your_local_user"
-$env:DB_PASSWORD = "your_local_password"
+$credential = Get-Credential -UserName $env:DB_USERNAME -Message "Enter MySQL password"
+$env:DB_PASSWORD = $credential.GetNetworkCredential().Password
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=mysql"
 ```
 
-Stop the application with Ctrl+C. Do not commit credentials. Tests should run using the default H2 configuration without activating mysql.
+A successful startup shows the mysql profile, a HikariPool connection using MySQL Connector/J, MySQLDialect and the application startup message. Stop the application with Ctrl+C. Do not commit credentials; remove the session password with `Remove-Item Env:DB_PASSWORD` when finished. Tests should run using the default H2 configuration without activating mysql.
+
+The initial setup was verified on 17 December 2026 using Java 25.0.4.1 and MySQL 8.4.9. The local Maven verification build and H2 context test passed. The application started with the MySQL profile and connected to the ecommerce_jpa database. Final entity/schema verification remains part of the workshop; no domain entities are implemented yet.
 
 ## Git workflow
 
