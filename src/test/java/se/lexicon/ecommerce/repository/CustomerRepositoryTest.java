@@ -1,5 +1,6 @@
 package se.lexicon.ecommerce.repository;
 
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -23,6 +24,9 @@ class CustomerRepositoryTest {
 
     @Autowired
     private CustomerRepository customerRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private Customer createCustomer(String firstName,
                                     String lastName,
@@ -159,24 +163,25 @@ class CustomerRepositoryTest {
 
     @Test
     void shouldPreserveCreatedAtWhenCustomerIsUpdated() {
-        // Arrange
+
         Customer customer = createCustomer(
                 "Anna", "Rose", "anna@example.com"
         );
 
         Instant originalCreatedAt = customer.getCreatedAt();
+        Long customerId = customer.getId();
 
-        // Act
         customer.setFirstName("Emma");
-
         customerRepository.saveAndFlush(customer);
 
-        // Fetch updated customer from database
+        // Clear the persistence context
+        entityManager.clear();
+
+        // Fetch customer again from database
         Customer updatedCustomer = customerRepository
-                .findById(customer.getId())
+                .findById(customerId)
                 .orElseThrow();
 
-        // Assert
         assertEquals(originalCreatedAt, updatedCustomer.getCreatedAt());
     }
 
