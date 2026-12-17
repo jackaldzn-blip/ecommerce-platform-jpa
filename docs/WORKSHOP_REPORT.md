@@ -1,8 +1,8 @@
 # Workshop report — E-commerce Platform JPA (Part 1)
 
-**Group:** 4 
-**Date:** 17 December 2026 
-**Prepared by:** Anas, team lead 
+**Group:** 4  
+**Date:** 17 December 2026  
+**Prepared by:** Anas, team lead  
 **Repository:** [ecommerce-platform-jpa](https://github.com/jackaldzn-blip/ecommerce-platform-jpa)
 
 ## 1. Objective and scope
@@ -51,9 +51,19 @@ flowchart TD
     V --> F[PR #3 into main]
 ```
 
-Some contributions used an earlier branch name or were pushed directly to the integration branch. Pull requests targeting main prematurely were corrected, and PR #3 became the final integration PR.
+Tuku retained an earlier branch name, and Padma integrated some changes directly into the integration branch. We preserved their contributions and clarified the agreed workflow for future work. Pull requests targeting main prematurely were corrected, and PR #3 became the final integration PR.
 
-We integrated the base entities first, then the relationships and timestamp callback, followed by dependent queries and validation.
+| Contribution | Integration |
+| --- | --- |
+| Customer and UserProfile base implementations | PRs #2 and #1 |
+| Address implementation and follow-up | Direct integration commits |
+| Owning-side relationships and cascading | PR #4 |
+| Inverse profile relationship | PR #5 |
+| Timestamp and database constraint tests | PR #7 |
+| Remaining customer queries | PR #8 |
+| Bean Validation and timestamp precision fix | PR #9 |
+
+The order of integration was important. Tuku's inverse mapping depended on Customer.profile, while Jay's and Padma's address-related queries required Customer.address. The creation-date queries also depended on Carl's timestamp callback. We synchronized branches as these dependencies became available.
 
 ## 4. Implementation
 
@@ -117,7 +127,9 @@ The customer count by zip code belongs in CustomerRepository because customers a
 
 ## 6. Testing and verification
 
-The final development build passed **60 automated tests**, with no failures, errors or skipped tests. Maven packaged the executable JAR, and the final integration CI passed. Tests cover repository queries, persistence, relationships, cascading, orphan removal, timestamps and validation using H2.
+We ran the complete Maven verification build using `./mvnw clean verify` (Windows: `.\mvnw.cmd clean verify`). The final development build passed **60 automated tests**, with no failures, errors or skipped tests. Maven packaged the executable JAR, and the final integration CI passed.
+
+The H2 test suite covers generated identifiers, repository queries, mandatory and optional associations, one-to-one uniqueness, bidirectional navigation, cascading, orphan removal, creation timestamps and invalid entity values. These automated tests are separate from the manual MySQL startup and schema checks.
 
 ### MySQL verification
 
@@ -132,7 +144,17 @@ SHOW CREATE TABLE addresses;
 SHOW CREATE TABLE user_profiles;
 ```
 
-The generated tables matched the required identifiers, column lengths, foreign keys and uniqueness constraints.
+The three expected tables were present. We checked the following constraints in the generated DDL:
+
+| Table | Schema verification |
+| --- | --- |
+| All three tables | BIGINT AUTO_INCREMENT primary keys |
+| customers | Names VARCHAR(100) NOT NULL; email VARCHAR(150) NOT NULL UNIQUE |
+| customers | address_id NOT NULL UNIQUE; profile_id nullable UNIQUE; both foreign keys reference the expected primary keys |
+| addresses | Street, city and zip code are NOT NULL |
+| user_profiles | Nickname and phone number VARCHAR(100) NOT NULL; bio nullable VARCHAR(500) |
+
+The creation timestamp required the correction described below.
 
 The existing MySQL customers.created_at column was initially nullable, despite the final entity mapping. We checked that no rows had null timestamps, then ran:
 
@@ -142,15 +164,15 @@ SELECT COUNT(*) AS missing_timestamps FROM customers WHERE created_at IS NULL;
 ALTER TABLE customers MODIFY COLUMN created_at DATETIME(6) NOT NULL;
 ```
 
-The alteration succeeded. This was a local schema correction, not an automated migration.
+The alteration completed without warnings or affected records. A second schema inspection confirmed `created_at DATETIME(6) NOT NULL`. This was a correction to an existing local schema, not an automated migration. Hibernate's `ddl-auto=update` is used for local development; production schema changes should use explicit versioned migrations.
 
 ## 7. Future development
 
-We agreed to reuse the part-specific branching strategy and central task checklist for future workshop parts. Depending on the next requirements, the persistence foundation could be extended with services, REST controllers, additional entities and relationships, and eventually a user interface. Versioned database migrations and MySQL integration tests would also be useful.
+We agreed to reuse the part-specific branching strategy and central task checklist for future workshop parts. Depending on the next workshop requirements, the persistence foundation could be extended with service-layer business logic and transactions, REST controllers and DTOs, additional entities and relationships, centralized error handling, API tests and eventually a user interface. Versioned database migrations and MySQL integration tests would also be useful. These are possible directions, rather than additional Part 1 deliverables.
 
 ## 8. Outcome
 
-All required and applicable optional development tasks and the additional Bean Validation enhancement were integrated into main through [PR #3](https://github.com/jackaldzn-blip/ecommerce-platform-jpa/pull/3). The report and repository are ready for instructor submission.
+All required and applicable optional development tasks and the additional Bean Validation enhancement were integrated into main through [PR #3](https://github.com/jackaldzn-blip/ecommerce-platform-jpa/pull/3). Jay submitted the workshop report to the instructor.
 
 ## References
 

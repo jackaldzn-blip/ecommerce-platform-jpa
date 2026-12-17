@@ -17,15 +17,18 @@ Branch naming: `feature/jpa-part1-<task>` for Part 1 work. All task branches sta
 ## Anas — Project setup and relationships
 
 Required:
-- [x] Initialize the project, configure Java/Maven, H2, MySQL and CI.
-- [x] Verify application startup and collaborator access.
+- [x] Generate the Maven project with Spring Initializr and the workshop dependencies.
+- [x] Configure Java 25, the default H2 database, the MySQL profile and GitHub Actions CI.
+- [x] Verify the initial application startup, database connection and collaborator access.
 - [x] Map Customer.address as mandatory unidirectional One-to-One using address_id.
-- [x] Map Customer.profile as optional owning-side One-to-One using profile_id.
+- [x] Map Customer.profile as optional owning-side One-to-One using profile_id; coordinate the inverse mapping with Tuku.
 - [x] Test persistence, foreign keys, optionality and uniqueness.
 - [x] Coordinate integration, final verification and workshop report.
 
 Optional:
 - [x] Implement and test cascading and orphan removal for both associations.
+
+Implementation notes: Customer owns both unique join columns. The address is mandatory and the profile is optional. Cascade and orphan-removal tests cover persistence, deletion, replacement of associated records and removal of the optional profile.
 
 ## Jay — Customer
 
@@ -34,12 +37,14 @@ Required:
 - [x] Implement CustomerRepository extending JpaRepository<Customer, Long>.
 - [x] Query by unique email and case-insensitive last name.
 - [x] Query by address city after Customer.address is mapped.
-- [x] Write initial automated customer persistence and repository tests (4 tests in PR #2).
+- [x] Write automated customer persistence and repository tests.
 - [x] Extend tests to cover remaining queries. The relationship contribution supplies a mandatory address in the existing customer test fixture.
 
 Optional:
 - [x] Query by email keyword, creation date after/between, count by address city, exists by email.
 - [x] Test all implemented optional queries.
+
+Implementation notes: Derived queries use the address relationship and the creation timestamp. Tests cover matching and non-matching results, counts, email existence and date ranges. Customer fixtures include a valid address.
 
 ## Tuku — UserProfile
 
@@ -52,7 +57,9 @@ Required:
 Optional:
 - [x] Add inverse One-to-One using mappedBy = "profile" after Anas adds Customer.profile; test navigation.
 - [x] Query non-null bio, nickname prefix, count by phone prefix; test these queries.
-- Profile creation-date query is conditional and not applicable to the specified model (no createdAt field).
+- Profile creation-date query is not applicable to the specified model (no createdAt field).
+
+Implementation notes: The profile is the inverse side; set the relationship through Customer.profile. Tests cover navigation in both directions after reloading entities, standalone profiles, duplicate nicknames, required fields and column length boundaries. The existing `feature/part1-user-profile` branch was retained as a legacy naming exception.
 
 ## Padma — Address
 
@@ -67,6 +74,8 @@ Optional:
 - [x] Implement count of customers by zip code in CustomerRepository in coordination with Jay after Customer.address exists.
 - [x] Test implemented optional queries.
 
+Implementation notes: Address has no Customer back-reference. The customer count by zip code is implemented in CustomerRepository. Tests cover address queries, the customer count and mandatory address fields.
+
 ## Carl — Persistence lifecycle and validation
 
 Required:
@@ -76,6 +85,16 @@ Required:
 
 Team enhancement:
 - [x] Add appropriate Jakarta Bean Validation annotations to the three entities, aligned with the workshop constraints; test invalid values. Coordinate changes with entity owners. Do not duplicate their column mappings.
+
+Implementation notes: The creation timestamp uses `@PrePersist` and is mapped as non-null and non-updatable. The preservation test reloads the customer and allows for database timestamp precision. Bean Validation rejects invalid values before persistence; database uniqueness constraints remain enforced.
+
+## Implementation dependencies
+
+1. Establish the shared project and integrate the base entities and repositories.
+2. Add the Customer owning-side relationships before implementing inverse navigation and address-dependent queries.
+3. Add the creation timestamp before testing date-dependent queries.
+4. Coordinate validation changes and shared test fixtures, including the mandatory address.
+5. Review and verify the combined implementation before merging the final integration PR.
 
 ## Final integration
 
