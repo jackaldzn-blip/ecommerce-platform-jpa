@@ -1,5 +1,6 @@
 package se.lexicon.ecommerce.repository;
 
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -22,6 +23,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class CustomerRepositoryTest {
     @Autowired
     private CustomerRepository customerRepository;
+    @Autowired
+    private EntityManager entityManager;
+
     private Customer createCustomer(String firstName,
                                     String lastName,
                                     String email) {
@@ -75,24 +79,27 @@ class CustomerRepositoryTest {
     }
     @Test
     void shouldPreserveCreatedAtWhenCustomerIsUpdated() {
-        // Arrange
+        // Arrange: create and save customer
         Customer customer = createCustomer(
                 "Anna", "Rose", "anna@example.com"
         );
 
         Instant originalCreatedAt = customer.getCreatedAt();
+        Long customerId = customer.getId();
 
-        // Act
+        // Act: update customer
         customer.setFirstName("Emma");
-
         customerRepository.saveAndFlush(customer);
 
-        // Fetch updated customer from database
+        // Clear the persistence context so we fetch from the database
+        entityManager.clear();
+
+        // Fetch customer again from database
         Customer updatedCustomer = customerRepository
-                .findById(customer.getId())
+                .findById(customerId)
                 .orElseThrow();
 
-        // Assert
+        // Assert: createdAt has not changed
         assertEquals(originalCreatedAt, updatedCustomer.getCreatedAt());
     }
     @ParameterizedTest
@@ -182,4 +189,8 @@ class CustomerRepositoryTest {
                 customerRepository.saveAndFlush(duplicate)
         ).isInstanceOf(DataIntegrityViolationException.class);
     }
+
+
+
+
 }
