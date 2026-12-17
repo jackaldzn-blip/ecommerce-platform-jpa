@@ -57,4 +57,30 @@ class CustomerRepositoryTest {
                 customerRepository.findByLastNameIgnoreCase("rOsE");
         assertEquals(2, result.size());
     }
+    @Test
+    void shouldFindCustomersByEmailKeyword() {
+        createCustomer("Anna", "Rose", "anna@example.com");
+        createCustomer("Emma", "Grace", "emma@example.com");
+        createCustomer("Olivia", "Bloom", "olivia@gmail.com");
+        List<Customer> result =
+                customerRepository.findByEmailContaining("example.com");
+        assertEquals(2, result.size());
+        assertTrue(result.stream().allMatch(
+                c -> c.getEmail().contains("example.com")));
+    }
+    @Test
+    void shouldCountCustomersByAddressCity() {
+        createCustomer("Anna", "Rose", "anna@example.com");
+        createCustomer("Emma", "Grace", "emma@example.com");
+        assertEquals(2L,
+                customerRepository.countByAddressCity("Stockholm"));
+        assertEquals(0L,
+                customerRepository.countByAddressCity("Ljungby"));
+    }
+    @Test
+    void shouldCheckIfEmailExists() {
+        createCustomer("Anna", "Rose", "anna@example.com");
+        assertTrue(customerRepository.existsByEmail("anna@example.com"));
+        assertFalse(customerRepository.existsByEmail("missing@example.com"));
+    }
 }
