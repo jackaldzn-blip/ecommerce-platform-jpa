@@ -1,10 +1,11 @@
 # E-commerce Platform JPA — Group 4
 
-Spring Boot / Spring Data JPA workshop, Part 1. The workshop builds the customer, address and user profile persistence foundation with one-to-one relationships. The shared project setup is verified; entity and repository implementation is assigned in the task document.
+Spring Boot / Spring Data JPA workshop, Part 1. The workshop builds the customer, address and user profile persistence foundation with one-to-one relationships. All required and applicable optional Part 1 development tasks are implemented and integrated, including the additional Jakarta Bean Validation enhancement.
 
 - [Workshop requirements](docs/WORKSHOP.md)
 - [Task assignments and checklist](docs/TASKS.md)
 - [Contribution workflow](CONTRIBUTING.md)
+- [Workshop report](docs/WORKSHOP_REPORT.md)
 
 ## Team
 
@@ -30,7 +31,7 @@ java -version
 
 On Linux/macOS, use `bash ./mvnw` instead of `.\mvnw.cmd`.
 
-The default H2 in-memory database needs no installation. Data is temporary; the schema is recreated for each application lifecycle. Tests use an isolated H2 database. The application currently has no REST endpoints.
+The default H2 in-memory database needs no installation. Data is temporary; the schema is recreated for each application lifecycle. Tests use an isolated H2 database. Part 1 is a persistence-layer foundation; it has no service layer, REST endpoints or application UI.
 
 ## MySQL development
 
@@ -48,7 +49,13 @@ $env:DB_PASSWORD = $credential.GetNetworkCredential().Password
 
 A successful startup shows the mysql profile, a HikariPool connection using MySQL Connector/J, MySQLDialect and the application startup message. Stop the application with Ctrl+C. Do not commit credentials; remove the session password with `Remove-Item Env:DB_PASSWORD` when finished. Tests should run using the default H2 configuration without activating mysql.
 
-The initial setup was verified on 17 December 2026 using Java 25.0.4.1 and MySQL 8.4.9. The local Maven verification build and H2 context test passed. The application started with the MySQL profile and connected to the ecommerce_jpa database. Final entity/schema verification remains part of the workshop; no domain entities are implemented yet.
+## Verification and implementation status
+
+On 17 December 2026, the integrated development commit `9be5758` passed the local Maven build: **60 tests, 0 failures, 0 errors, 0 skipped**, with executable JAR packaging. [Integration CI](https://github.com/jackaldzn-blip/ecommerce-platform-jpa/actions/runs/50061831297) also passed. Automated tests use H2; MySQL 8.4.9 was verified separately through application startup and inspection of the three generated tables.
+
+The final MySQL schema has mandatory, unique `customers.address_id`, optional, unique `customers.profile_id`, the unique email constraint, required column lengths and non-null `created_at`. An existing local schema required an explicit nullability correction for `created_at` because Hibernate schema update did not reconcile that earlier column definition. See the [workshop report](docs/WORKSHOP_REPORT.md) for the verification procedure and results. The MySQL profile disables the H2 web console.
+
+All required and applicable optional repository queries, bidirectional profile navigation, cascading, orphan removal, automatic creation timestamps and Bean Validation are implemented. The profile creation-date query is not applicable because the specified UserProfile model has no creation timestamp.
 
 ## Git workflow
 
