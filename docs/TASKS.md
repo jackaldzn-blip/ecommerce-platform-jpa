@@ -6,11 +6,13 @@ This is the single task checklist. Everyone implements and tests their own work,
 
 | Member | GitHub | Branch | Responsibility |
 | --- | --- | --- | --- |
-| Anas | @jackaldzn-blip | feature/anas-relationships | Setup, owning-side mappings, association lifecycle, integration |
-| Jay | @JayB111 | feature/jay-customer | Customer entity and repository |
-| Tuku | @tukue | feature/tuku-user-profile | UserProfile entity and repository |
-| Padma | @Padmaqaauto | feature/padma-address | Address entity and repository |
-| Carl | @Matojotam | feature/carl-lifecycle-validation | Customer creation timestamp and entity validation |
+| Anas | @jackaldzn-blip | feature/jpa-part1-relationships | Setup, owning-side mappings, association lifecycle, integration |
+| Jay | @JayB111 | feature/jpa-part1-customer | Customer entity and repository |
+| Tuku | @tukue | feature/jpa-part1-user-profile | UserProfile entity and repository |
+| Padma | @Padmaqaauto | feature/jpa-part1-address | Address entity and repository |
+| Carl | @Matojotam | feature/jpa-part1-lifecycle-validation | Customer creation timestamp and entity validation |
+
+Branch naming: `feature/jpa-part1-<task>` for Part 1 work. All task branches start from and target `feature/jpa-part1`. Use descriptive task names, not member names. Future workshop parts follow the same convention.
 
 ## Anas — Project setup and relationships
 

@@ -52,6 +52,6 @@ The initial setup was verified on 17 December 2026 using Java 25.0.4.1 and MySQL
 
 ## Git workflow
 
-Start individual branches from `feature/jpa-part1`. Submit pull requests to that integration branch; the lead coordinates the final merge into main. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Start task branches from `feature/jpa-part1`, using `feature/jpa-part1-<task>` (for example, `feature/jpa-part1-customer`). Use the workshop part and task name, not a person's name. Future parts follow `feature/jpa-part<N>` for integration and `feature/jpa-part<N>-<task>` for task branches. Submit pull requests to that integration branch; the lead coordinates the final merge into main. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 GitHub Actions runs the Maven verification build with Java 25 on relevant pushes and pull requests.
