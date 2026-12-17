@@ -11,6 +11,10 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.Instant;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @Transactional
@@ -88,5 +92,80 @@ class CustomerRepositoryTest {
 
         // Assert
         assertEquals(originalCreatedAt, updatedCustomer.getCreatedAt());
+    }
+    @ParameterizedTest
+    @CsvSource({"firstName", "lastName", "email"})
+    void shouldRejectNullMandatoryFields(String fieldName) {
+        Customer customer = new Customer();
+
+        customer.setFirstName("Anna");
+        customer.setLastName("Rose");
+        customer.setEmail("anna@example.com");
+
+        switch (fieldName) {
+            case "firstName" -> customer.setFirstName(null);
+            case "lastName" -> customer.setLastName(null);
+            case "email" -> customer.setEmail(null);
+        }
+
+        assertThatThrownBy(() ->
+                customerRepository.saveAndFlush(customer)
+        ).isInstanceOf(DataIntegrityViolationException.class);
+    }
+    @Test
+    void shouldAcceptMaximumFieldLengths() {
+        Customer customer = new Customer();
+
+        customer.setFirstName("A".repeat(100));
+        customer.setLastName("B".repeat(100));
+        customer.setEmail("a".repeat(138) + "@example.com");
+
+        Customer saved = customerRepository.saveAndFlush(customer);
+
+        assertNotNull(saved.getId());
+        assertEquals(100, saved.getFirstName().length());
+        assertEquals(100, saved.getLastName().length());
+        assertEquals(150, saved.getEmail().length());
+    }
+    @ParameterizedTest
+    @CsvSource({
+            "firstName,101",
+            "lastName,101",
+            "email,151"
+    })
+    void shouldRejectValuesExceedingColumnLengths(
+            String fieldName, int invalidLength) {
+
+        Customer customer = new Customer();
+
+        customer.setFirstName("Anna");
+        customer.setLastName("Rose");
+        customer.setEmail("anna@example.com");
+
+        switch (fieldName) {
+            case "firstName" ->
+                    customer.setFirstName("A".repeat(invalidLength));
+            case "lastName" ->
+                    customer.setLastName("B".repeat(invalidLength));
+            case "email" ->
+                    customer.setEmail("a".repeat(139) + "@example.com");
+        }
+
+        assertThatThrownBy(() ->
+                customerRepository.saveAndFlush(customer)
+        ).isInstanceOf(DataIntegrityViolationException.class);
+    }
+    @Test
+    void shouldRejectDuplicateEmail() {
+        createCustomer("Anna", "Rose", "anna@example.com");
+
+        Customer duplicate = new Customer();
+        duplicate.setFirstName("Emma");
+        duplicate.setLastName("Smith");
+        duplicate.setEmail("anna@example.com");
+
+        assertThatThrownBy(() ->
+                customerRepository.saveAndFlush(duplicate)
+        ).isInstanceOf(DataIntegrityViolationException.class);
     }
 }
