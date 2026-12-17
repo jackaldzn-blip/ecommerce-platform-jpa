@@ -255,4 +255,36 @@ class CustomerRepositoryTest {
                 customerRepository.saveAndFlush(duplicate)
         ).isInstanceOf(DataIntegrityViolationException.class);
     }
+    @Test
+    void shouldFindCustomersCreatedAfterDate() {
+        Customer customer =
+                createCustomer("Anna", "Rose", "anna@example.com");
+
+        Instant before = customer.getCreatedAt().minusSeconds(60);
+        Instant after = customer.getCreatedAt().plusSeconds(60);
+
+        assertEquals(1,
+                customerRepository.findByCreatedAtAfter(before).size());
+
+        assertTrue(
+                customerRepository.findByCreatedAtAfter(after).isEmpty());
+    }
+
+    @Test
+    void shouldFindCustomersCreatedBetweenDates() {
+        Customer customer =
+                createCustomer("Anna", "Rose", "anna@example.com");
+
+        Instant start = customer.getCreatedAt().minusSeconds(60);
+        Instant end = customer.getCreatedAt().plusSeconds(60);
+
+        List<Customer> result =
+                customerRepository.findByCreatedAtBetween(start, end);
+
+        assertEquals(1, result.size());
+        assertEquals(customer.getId(), result.getFirst().getId());
+
+        assertTrue(customerRepository.findByCreatedAtBetween(
+                end, end.plusSeconds(60)).isEmpty());
+    }
 }

@@ -1,5 +1,6 @@
 package se.lexicon.ecommerce.repository;
 
+import java.time.Instant;
 import org.springframework.data.jpa.repository.JpaRepository;
 import se.lexicon.ecommerce.entity.Customer;
 import java.util.List;
@@ -10,4 +11,6 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
     List<Customer> findByAddressCity(String city);
     List<Customer> findByEmailContaining(String keyword);
     long countByAddressCity(String city);
-    boolean existsByEmail(String email);}
+    boolean existsByEmail(String email);
+    List<Customer> findByCreatedAtAfter(Instant date);
+    List<Customer> findByCreatedAtBetween(Instant start, Instant end);}
