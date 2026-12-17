@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 import se.lexicon.ecommerce.entity.Customer;
+import se.lexicon.ecommerce.entity.Address;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +23,7 @@ class CustomerRepositoryTest {
         customer.setFirstName(firstName);
         customer.setLastName(lastName);
         customer.setEmail(email);
+        customer.setAddress(new Address("Main Street 1", "Stockholm", "111 22"));
         return customerRepository.saveAndFlush(customer);
     }
     @Test

@@ -32,6 +32,8 @@ Required:
 Optional:
 - [ ] Implement cascade persistence/deletion and orphan removal for both associations, with automated tests.
 
+Relationship implementation: Customer owns both unique join columns. Address is mandatory; profile is optional. Both associations use cascade ALL and orphan removal because the associated records are exclusively owned in this workshop. Nine persistence tests cover foreign keys, optionality, uniqueness, cascade deletion and orphan removal. Completion checkboxes remain pending until CI verifies the implementation. Tuku owns the inverse mapping; Carl owns timestamp and validation changes.
+
 ## Jay — Customer
 
 Required:
@@ -40,7 +42,7 @@ Required:
 - [x] Query by unique email and case-insensitive last name.
 - [ ] Query by address city after Customer.address is mapped.
 - [x] Write initial automated customer persistence and repository tests (4 tests in PR #2).
-- [ ] Extend tests to cover remaining queries and update fixtures for mandatory address.
+- [ ] Extend tests to cover remaining queries. The relationship contribution supplies a mandatory address in the existing customer test fixture.
 
 Optional:
 - [ ] Query by email keyword, creation date after/between, count by address city, exists by email.
