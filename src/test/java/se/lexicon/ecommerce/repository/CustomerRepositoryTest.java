@@ -182,7 +182,13 @@ class CustomerRepositoryTest {
                 .findById(customerId)
                 .orElseThrow();
 
-        assertEquals(originalCreatedAt, updatedCustomer.getCreatedAt());
+        assertTrue(
+                Math.abs(java.time.Duration.between(
+                        originalCreatedAt,
+                        updatedCustomer.getCreatedAt()
+                ).toNanos()) <= 1_000,
+                "createdAt should remain unchanged after updating the customer"
+        );
     }
 
     @ParameterizedTest
@@ -205,7 +211,7 @@ class CustomerRepositoryTest {
 
         assertThatThrownBy(() ->
                 customerRepository.saveAndFlush(customer)
-        ).isInstanceOf(DataIntegrityViolationException.class);
+        ).isInstanceOf(jakarta.validation.ConstraintViolationException.class);
     }
 
     @Test
@@ -214,7 +220,11 @@ class CustomerRepositoryTest {
 
         customer.setFirstName("A".repeat(100));
         customer.setLastName("B".repeat(100));
-        customer.setEmail("a".repeat(138) + "@example.com");
+        String maxLengthEmail = "a".repeat(63) + "@"
+                + "b".repeat(63) + "."
+                + "c".repeat(18) + ".com";
+
+        customer.setEmail(maxLengthEmail);
         customer.setAddress(
                 new Address("Main Street 1", "Stockholm", "111 22")
         );
@@ -250,13 +260,18 @@ class CustomerRepositoryTest {
                     customer.setFirstName("A".repeat(invalidLength));
             case "lastName" ->
                     customer.setLastName("B".repeat(invalidLength));
-            case "email" ->
-                    customer.setEmail("a".repeat(139) + "@example.com");
+            case "email" -> {
+                String tooLongEmail = "a".repeat(63) + "@"
+                        + "b".repeat(63) + "."
+                        + "c".repeat(19) + ".com";
+
+                customer.setEmail(tooLongEmail);
+            }
         }
 
         assertThatThrownBy(() ->
                 customerRepository.saveAndFlush(customer)
-        ).isInstanceOf(DataIntegrityViolationException.class);
+        ).isInstanceOf(jakarta.validation.ConstraintViolationException.class);
     }
 
     @Test

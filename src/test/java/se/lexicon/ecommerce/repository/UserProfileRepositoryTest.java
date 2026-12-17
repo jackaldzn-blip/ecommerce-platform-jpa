@@ -68,7 +68,7 @@ class UserProfileRepositoryTest {
         }
 
         assertThatThrownBy(() -> repository.saveAndFlush(profile))
-                .isInstanceOf(DataIntegrityViolationException.class);
+                .isInstanceOf(jakarta.validation.ConstraintViolationException.class);
     }
 
     @ParameterizedTest
@@ -83,7 +83,7 @@ class UserProfileRepositoryTest {
         }
 
         assertThatThrownBy(() -> repository.saveAndFlush(profile))
-                .isInstanceOf(DataIntegrityViolationException.class);
+                .isInstanceOf(jakarta.validation.ConstraintViolationException.class);
     }
 
     @Test
