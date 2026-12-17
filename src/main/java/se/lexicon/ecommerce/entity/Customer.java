@@ -21,5 +21,13 @@ public class Customer {
     @Column(nullable = false, unique = true, length = 150)
     private String email;
     private Instant createdAt;
+
+    @OneToOne(optional = false, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "address_id", nullable = false, unique = true)
+    private Address address;
+
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "profile_id", unique = true)
+    private UserProfile profile;
 }
 
