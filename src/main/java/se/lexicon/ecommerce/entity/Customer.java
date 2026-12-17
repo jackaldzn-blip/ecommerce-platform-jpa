@@ -20,7 +20,15 @@ public class Customer {
     private String lastName;
     @Column(nullable = false, unique = true, length = 150)
     private String email;
+
+    @Column(nullable = false, updatable = false)
     private Instant createdAt;
+
+    @PrePersist
+    void prePersist() {
+        this.createdAt = Instant.now();
+    }
+
 
     @OneToOne(optional = false, cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "address_id", nullable = false, unique = true)
