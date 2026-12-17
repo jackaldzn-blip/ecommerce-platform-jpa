@@ -132,6 +132,21 @@ class CustomerRepositoryTest {
     }
 
     @Test
+    void shouldCountCustomersByAddressZipCode() {
+        createCustomer("Anna", "Rose", "anna@example.com");
+        createCustomer("Emma", "Rose", "emma@example.com");
+        Customer otherZipCustomer = new Customer();
+        otherZipCustomer.setFirstName("Liam");
+        otherZipCustomer.setLastName("Stone");
+        otherZipCustomer.setEmail("liam@example.com");
+        otherZipCustomer.setAddress(new Address("Other Street 2", "Gothenburg", "411 03"));
+        customerRepository.saveAndFlush(otherZipCustomer);
+
+        assertEquals(2, customerRepository.countByAddress_ZipCode("111 22"));
+        assertEquals(0, customerRepository.countByAddress_ZipCode("999 99"));
+    }
+
+    @Test
     void shouldSetCreatedAtWhenCustomerIsPersisted() {
         // Arrange & Act
         Customer customer = createCustomer(

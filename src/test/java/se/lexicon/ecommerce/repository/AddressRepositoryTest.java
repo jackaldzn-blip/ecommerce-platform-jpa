@@ -1,7 +1,10 @@
 package se.lexicon.ecommerce.repository;
 
 import jakarta.persistence.EntityManager;
+import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import se.lexicon.ecommerce.entity.Address;
@@ -9,6 +12,7 @@ import se.lexicon.ecommerce.entity.Address;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest
 class AddressRepositoryTest {
@@ -70,5 +74,34 @@ class AddressRepositoryTest {
 		assertThat(addressRepository.findByZipCodeStartingWith("111"))
 				.containsExactlyInAnyOrder(firstMatchingAddress, secondMatchingAddress);
 		assertThat(addressRepository.findByZipCodeStartingWith("999")).isEmpty();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"street", "city", "zipCode"})
+	void rejectsNullRequiredFields(String fieldName) {
+		Address address = addressWithFieldValue(fieldName, null);
+
+		assertThatThrownBy(() -> addressRepository.saveAndFlush(address))
+				.isInstanceOf(ConstraintViolationException.class);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"street", "city", "zipCode"})
+	void rejectsBlankRequiredFields(String fieldName) {
+		Address address = addressWithFieldValue(fieldName, "   ");
+
+		assertThatThrownBy(() -> addressRepository.saveAndFlush(address))
+				.isInstanceOf(ConstraintViolationException.class);
+	}
+
+	private Address addressWithFieldValue(String fieldName, String value) {
+		Address address = new Address("Main Street 1", "Stockholm", "111 22");
+		switch (fieldName) {
+			case "street" -> address.setStreet(value);
+			case "city" -> address.setCity(value);
+			case "zipCode" -> address.setZipCode(value);
+			default -> throw new IllegalArgumentException(fieldName);
+		}
+		return address;
 	}
 }

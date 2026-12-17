@@ -73,7 +73,7 @@ Required:
 
 Optional:
 - [x] Query by city, street and zip code prefix.
-- [ ] Implement count of customers by zip code in CustomerRepository in coordination with Jay after Customer.address exists.
+- [x] Implement count of customers by zip code in CustomerRepository in coordination with Jay after Customer.address exists.
 - [x] Test implemented optional queries.
 
 Address base implementation is already integrated (commit e0eecd3). The Address entity includes @NotBlank on street, city and zipCode; Carl should retain these annotations and coordinate negative validation tests with Padma.
