@@ -30,9 +30,9 @@ Required:
 - [ ] Coordinate reviews and final schema verification and submission.
 
 Optional:
-- [x] Implement cascade persistence/deletion and orphan removal for both associations, with automated tests.
+- [x] Automatically save and delete associated records with the customer, and delete records when their association is removed; cover both associations with automated tests.
 
-Relationship implementation: Customer owns both unique join columns. Address is mandatory; profile is optional. Both associations use cascade ALL and orphan removal because the associated records are exclusively owned in this workshop. Nine persistence tests cover foreign keys, optionality, uniqueness, cascade deletion and orphan removal. Java 25 Maven CI passed for the implementation (GitHub Actions run 50032302857); PR #4 awaits peer review and integration. Tuku owns the inverse mapping; Carl owns timestamp and validation changes.
+Relationship implementation: Customer stores both unique foreign keys. Address is mandatory; profile is optional. Saving or deleting a customer also saves or deletes its associated records. Removing or replacing an association deletes the previous associated record, since each address and profile belongs to one customer in this workshop. Nine persistence tests cover foreign keys, optional associations, uniqueness and automatic deletion. Java 25 Maven CI passed for the implementation (GitHub Actions run 50032302857); PR #4 was approved and merged; combined integration CI passed (run 50035440484). Tuku implements the reference from UserProfile back to Customer; Carl implements timestamps and validation.
 
 ## Jay — Customer
 
@@ -57,11 +57,11 @@ Required:
 - [x] Write automated profile persistence and query tests.
 
 Optional:
-- [ ] Add inverse One-to-One using mappedBy = "profile" after Anas adds Customer.profile; test navigation.
+- [x] Add inverse One-to-One using mappedBy = "profile" after Anas adds Customer.profile; test navigation.
 - [x] Query non-null bio, nickname prefix, count by phone prefix; test these queries.
 - Profile creation-date query is conditional and not applicable to the specified model (no createdAt field).
 
-Verification: `bash ./mvnw clean verify` passed on Java 25 (13 tests total, including 12 profile tests; no failures/errors/skips). Profile tests cover persistence and updates, duplicate nicknames, required and optional queries, null constraints and column length boundaries. PR #1 merged; the inverse relationship awaits Anas's owning-side mapping. Use the standardized branch name for follow-up work; the merged PR used feature/part1-user-profile.
+Verification: `bash ./mvnw -B clean verify` passed on Java 25 with 33 tests, including 12 profile repository tests and 2 inverse navigation tests; no failures/errors/skips. Profile tests cover persistence and updates, duplicate nicknames, required and optional queries, null constraints and column length boundaries. PR #5 uses the existing feature/part1-user-profile branch as a legacy exception; future task branches should use the standardized name in the table. The follow-up is rebased onto feature/jpa-part1 after PR #4 merged. It adds UserProfile.customer with mappedBy = "profile" and navigation tests, using Anas's owning Customer.profile mapping unchanged. Set the association through Customer.profile, which owns the foreign key; reload to observe the inverse reference. Tests cover navigation in both directions after clearing the persistence context and a standalone profile without a customer.
 
 ## Padma — Address
 
