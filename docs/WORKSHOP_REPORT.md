@@ -1,16 +1,13 @@
 # Workshop report — E-commerce Platform JPA (Part 1)
 
-**Group:** 4  
-**Date:** 17 December 2026  
-**Workshop start:** 09:30 (local time)  
-**Prepared by:** Anas, team lead  
+**Group:** 4 
+**Date:** 17 December 2026 
+**Prepared by:** Anas, team lead 
 **Repository:** [ecommerce-platform-jpa](https://github.com/jackaldzn-blip/ecommerce-platform-jpa)
 
 ## 1. Objective and scope
 
-The objective of Part 1 was to build the persistence foundation of an e-commerce platform using Spring Boot, Spring Data JPA and Hibernate, with particular emphasis on mandatory and optional one-to-one relationships. The group implemented the Customer, Address and UserProfile entities, their repository interfaces, persistence constraints and automated tests. We also implemented all applicable optional requirements and agreed on additional Jakarta Bean Validation as a team enhancement.
-
-Part 1 deliberately focuses on the persistence layer. Services, REST controllers and a user interface are outside the current workshop scope.
+The aim was to build the persistence foundation of an e-commerce platform using Spring Boot and Spring Data JPA, focusing on one-to-one relationships between Customer, Address and UserProfile. Services, REST controllers and a user interface are outside the scope of Part 1.
 
 ## 2. Kick-off, discussion and task allocation
 
@@ -54,19 +51,9 @@ flowchart TD
     V --> F[PR #3 into main]
 ```
 
-This diagram represents the agreed workflow. In practice, Tuku retained an earlier branch name as a legacy exception, and Padma integrated some commits directly into the integration branch. We preserved their contributions and clarified the agreed process for future work. Pull requests that mistakenly targeted main were redirected or closed, and PR #3 was reserved for final integration. The team used CI and peer feedback to identify issues before integration.
+Some contributions used an earlier branch name or were pushed directly to the integration branch. Pull requests targeting main prematurely were corrected, and PR #3 became the final integration PR.
 
-| Contribution | Integration record |
-| --- | --- |
-| Base Customer and UserProfile implementations | PRs #2 and #1 |
-| Address implementation and follow-up | Direct integration commits, including e0eecd3 and 9703c28 |
-| Owning-side relationships and lifecycle | PR #4 |
-| Inverse profile relationship | PR #5 |
-| Timestamp and database constraint tests | PR #7 |
-| Remaining customer queries | PR #8 |
-| Bean Validation and timestamp precision fix | PR #9 |
-
-The sequence mattered: the base entities had to exist before the owning-side mappings, the inverse mapping depended on Customer.profile, address-dependent queries required Customer.address, and creation-date queries required the timestamp callback. We synchronized task branches as those dependencies became available.
+We integrated the base entities first, then the relationships and timestamp callback, followed by dependent queries and validation.
 
 ## 4. Implementation
 
@@ -115,7 +102,7 @@ The creation timestamp is populated in `@PrePersist` and mapped as non-updatable
 | UserProfileRepository | Nickname, partial phone number | Non-null bio, nickname prefix, phone prefix count |
 | AddressRepository | Zip code | City, street, zip prefix |
 
-The customer count by zip code belongs in CustomerRepository because customers are the records being counted. The optional profile creation-date query is not applicable to the specified UserProfile model, which has no createdAt field. All other applicable optional queries are implemented.
+The customer count by zip code belongs in CustomerRepository because customers are the records being counted. The optional profile creation-date query is not applicable to the specified UserProfile model, which has no createdAt field.
 
 ## 5. Challenges and resolutions
 
@@ -128,26 +115,13 @@ The customer count by zip code belongs in CustomerRepository because customers a
 | Bean Validation changes where invalid data is rejected. | Adapt relevant tests to expect Jakarta ConstraintViolationException while preserving database uniqueness tests. |
 | Existing MySQL schema retained a nullable created_at column after the entity mapping changed. | Check for null rows, then explicitly correct the local column to NOT NULL and inspect the resulting DDL. |
 
-An initial CI run also failed while downloading Maven; subsequent runs succeeded. These experiences reinforced the importance of small, coordinated contributions, synchronized branches and repeatable testing.
-
 ## 6. Testing and verification
 
-On 17 December 2026 at 14:17:51, the local integrated development build completed successfully using `./mvnw clean verify` (Windows command: `.\mvnw.cmd clean verify`).
-
-| Verification | Result |
-| --- | --- |
-| Automated tests (H2) | 60 passed |
-| Failures / errors / skipped | 0 / 0 / 0 |
-| Build duration | 15.882 seconds |
-| Executable JAR | Packaged successfully |
-| Integrated development CI | [Run 50061831297 — passed](https://github.com/jackaldzn-blip/ecommerce-platform-jpa/actions/runs/50061831297) |
-| Verified development commit | `9be5758` |
-
-Tests cover entity persistence, generated identifiers, all applicable query methods, association navigation, mandatory address and optional profile, one-to-one uniqueness, cascading, orphan removal, timestamps and validation. The H2 tests are distinct from the manual MySQL startup/schema checks.
+The final development build passed **60 automated tests**, with no failures, errors or skipped tests. Maven packaged the executable JAR, and the final integration CI passed. Tests cover repository queries, persistence, relationships, cascading, orphan removal, timestamps and validation using H2.
 
 ### MySQL verification
 
-The application started using the mysql profile with Java 25.0.4.1 and MySQL 8.4.9 at 14:20 on 17 December 2026. Hikari connected to the ecommerce_jpa database, Hibernate initialized the persistence unit, Spring Data discovered three repository interfaces, and Tomcat started on port 8080. Application startup took 4.108 seconds.
+We also started the application using the MySQL profile and verified the connection to MySQL 8.4.9 and initialization of all three JPA repositories.
 
 We inspected the actual schema using:
 
@@ -158,7 +132,7 @@ SHOW CREATE TABLE addresses;
 SHOW CREATE TABLE user_profiles;
 ```
 
-The three expected tables were present. All identifiers use BIGINT AUTO_INCREMENT. Customer names are VARCHAR(100), email is VARCHAR(150) NOT NULL UNIQUE, address_id is NOT NULL UNIQUE and profile_id is nullable UNIQUE; both foreign keys reference the expected primary keys. Profile nickname and phone number are VARCHAR(100) NOT NULL, bio is nullable VARCHAR(500), and all address fields are NOT NULL.
+The generated tables matched the required identifiers, column lengths, foreign keys and uniqueness constraints.
 
 The existing MySQL customers.created_at column was initially nullable, despite the final entity mapping. We checked that no rows had null timestamps, then ran:
 
@@ -168,19 +142,15 @@ SELECT COUNT(*) AS missing_timestamps FROM customers WHERE created_at IS NULL;
 ALTER TABLE customers MODIFY COLUMN created_at DATETIME(6) NOT NULL;
 ```
 
-The alteration completed without warnings or affected records, and a second SHOW CREATE TABLE confirmed the corrected non-null timestamp. This was a local development schema correction, not an automated migration. New installations can generate the schema directly from the final mappings. The MySQL profile uses ddl-auto=update only for local development; production schema changes should use explicit versioned migrations.
+The alteration succeeded. This was a local schema correction, not an automated migration.
 
 ## 7. Future development
 
-Our initial branching and allocation discussion also considered how this foundation could support future workshop parts. We intend to reuse the part-specific branch naming, common integration branch and centralized task checklist while allocating work according to the next instructor requirements.
+We agreed to reuse the part-specific branching strategy and central task checklist for future workshop parts. Depending on the next requirements, the persistence foundation could be extended with services, REST controllers, additional entities and relationships, and eventually a user interface. Versioned database migrations and MySQL integration tests would also be useful.
 
-Possible subsequent development includes service-layer business logic and transactions, REST controllers and DTOs, additional domain entities and relationships, centralized error handling, API tests, and eventually a presentation layer if needed. These are possible directions, not additional Part 1 deliverables. Versioned database migrations and broader MySQL integration tests would also strengthen a future production-oriented implementation.
+## 8. Outcome
 
-## 8. Outcome and submission
-
-The group completed the required persistence foundation, all applicable optional requirements and the additional Bean Validation enhancement. All five members contributed implementation and tests. The integrated development baseline passed 60 automated tests and the local MySQL startup and schema verification. The final configuration and documentation cleanup includes disabling the unnecessary H2 console in the MySQL profile.
-
-The final integration is tracked in [PR #3](https://github.com/jackaldzn-blip/ecommerce-platform-jpa/pull/3), with final cleanup CI and merge status visible on GitHub. Instructor submission is a separate step and is not claimed complete in this report.
+All required and applicable optional development tasks and the additional Bean Validation enhancement were integrated into main through [PR #3](https://github.com/jackaldzn-blip/ecommerce-platform-jpa/pull/3). The report and repository are ready for instructor submission.
 
 ## References
 
