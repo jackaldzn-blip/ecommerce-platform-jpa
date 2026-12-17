@@ -24,15 +24,15 @@ Required:
 - [x] Configure CI and verify a successful build on feature/jpa-part1.
 - [x] Verify a successful subsequent main CI build (initial Maven download failure resolved in later runs).
 - [ ] Confirm collaborator write access and share repository with instructor.
-- [ ] Map Customer.address as mandatory unidirectional One-to-One using address_id.
-- [ ] Map Customer.profile as optional owning-side One-to-One using profile_id; coordinate inverse mapping with Tuku.
-- [ ] Test persistence, foreign keys, mandatory address and optional profile; verify one-to-one uniqueness.
+- [x] Map Customer.address as mandatory unidirectional One-to-One using address_id.
+- [x] Map Customer.profile as optional owning-side One-to-One using profile_id; coordinate inverse mapping with Tuku.
+- [x] Test persistence, foreign keys, mandatory address and optional profile; verify one-to-one uniqueness.
 - [ ] Coordinate reviews and final schema verification and submission.
 
 Optional:
-- [ ] Implement cascade persistence/deletion and orphan removal for both associations, with automated tests.
+- [x] Implement cascade persistence/deletion and orphan removal for both associations, with automated tests.
 
-Relationship implementation: Customer owns both unique join columns. Address is mandatory; profile is optional. Both associations use cascade ALL and orphan removal because the associated records are exclusively owned in this workshop. Nine persistence tests cover foreign keys, optionality, uniqueness, cascade deletion and orphan removal. Completion checkboxes remain pending until CI verifies the implementation. Tuku owns the inverse mapping; Carl owns timestamp and validation changes.
+Relationship implementation: Customer owns both unique join columns. Address is mandatory; profile is optional. Both associations use cascade ALL and orphan removal because the associated records are exclusively owned in this workshop. Nine persistence tests cover foreign keys, optionality, uniqueness, cascade deletion and orphan removal. Java 25 Maven CI passed for the implementation (GitHub Actions run 50032302857); PR #4 awaits peer review and integration. Tuku owns the inverse mapping; Carl owns timestamp and validation changes.
 
 ## Jay — Customer
 
