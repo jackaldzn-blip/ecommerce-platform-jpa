@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.time.Instant;
+
 @SpringBootTest
 @Transactional
 class CustomerRepositoryTest {
@@ -54,5 +56,37 @@ class CustomerRepositoryTest {
         List<Customer> result =
                 customerRepository.findByLastNameIgnoreCase("rOsE");
         assertEquals(2, result.size());
+    }
+    @Test
+    void shouldSetCreatedAtWhenCustomerIsPersisted() {
+        // Arrange & Act
+        Customer customer = createCustomer(
+                "Anna", "Rose", "anna@example.com"
+        );
+
+        // Assert
+        assertNotNull(customer.getCreatedAt());
+    }
+    @Test
+    void shouldPreserveCreatedAtWhenCustomerIsUpdated() {
+        // Arrange
+        Customer customer = createCustomer(
+                "Anna", "Rose", "anna@example.com"
+        );
+
+        Instant originalCreatedAt = customer.getCreatedAt();
+
+        // Act
+        customer.setFirstName("Emma");
+
+        customerRepository.saveAndFlush(customer);
+
+        // Fetch updated customer from database
+        Customer updatedCustomer = customerRepository
+                .findById(customer.getId())
+                .orElseThrow();
+
+        // Assert
+        assertEquals(originalCreatedAt, updatedCustomer.getCreatedAt());
     }
 }
