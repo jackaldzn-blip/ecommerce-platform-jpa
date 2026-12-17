@@ -103,6 +103,9 @@ class CustomerRepositoryTest {
         customer.setFirstName("Anna");
         customer.setLastName("Rose");
         customer.setEmail("anna@example.com");
+        customer.setAddress(
+                new Address("Main Street 1", "Stockholm", "111 22")
+        );
 
         switch (fieldName) {
             case "firstName" -> customer.setFirstName(null);
@@ -121,6 +124,9 @@ class CustomerRepositoryTest {
         customer.setFirstName("A".repeat(100));
         customer.setLastName("B".repeat(100));
         customer.setEmail("a".repeat(138) + "@example.com");
+        customer.setAddress(
+                new Address("Main Street 1", "Stockholm", "111 22")
+        );
 
         Customer saved = customerRepository.saveAndFlush(customer);
 
@@ -143,6 +149,9 @@ class CustomerRepositoryTest {
         customer.setFirstName("Anna");
         customer.setLastName("Rose");
         customer.setEmail("anna@example.com");
+        customer.setAddress(
+                new Address("Main Street 1", "Stockholm", "111 22")
+        );
 
         switch (fieldName) {
             case "firstName" ->
@@ -165,6 +174,9 @@ class CustomerRepositoryTest {
         duplicate.setFirstName("Emma");
         duplicate.setLastName("Smith");
         duplicate.setEmail("anna@example.com");
+        duplicate.setAddress(
+                new Address("Main Street 1", "Stockholm", "111 22")
+        );
 
         assertThatThrownBy(() ->
                 customerRepository.saveAndFlush(duplicate)
