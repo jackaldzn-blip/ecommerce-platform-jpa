@@ -35,14 +35,14 @@ class UserProfileRepositoryTest {
 
         reloadedProfile.setNickname("testuser1updated");
         reloadedProfile.setPhoneNumber("+46707654321");
-        reloadedProfile.setBio("Backend engineer who enjoys hiking and photography.");
+        reloadedProfile.setBio("developer");
         repository.flush();
         entityManager.clear();
 
         UserProfile updatedProfile = repository.findById(id).orElseThrow();
         assertThat(updatedProfile.getNickname()).isEqualTo("testuser1updated");
         assertThat(updatedProfile.getPhoneNumber()).isEqualTo("+46707654321");
-        assertThat(updatedProfile.getBio()).isEqualTo("Backend engineer who enjoys hiking and photography.");
+        assertThat(updatedProfile.getBio()).isEqualTo("developer");
     }
 
     @Test
