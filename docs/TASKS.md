@@ -60,15 +60,15 @@ Optional:
 ## Padma — Address
 
 Required:
-- [ ] Map addresses table, IDENTITY primary key, mandatory street, city and zipCode; no Customer back-reference.
-- [ ] Implement AddressRepository extending JpaRepository<Address, Long>.
-- [ ] Query addresses by zip code.
-- [ ] Write automated address persistence and query tests.
+- [x] Map addresses table, IDENTITY primary key, mandatory street, city and zipCode; no Customer back-reference.
+- [x] Implement AddressRepository extending JpaRepository<Address, Long>.
+- [x] Query addresses by zip code.
+- [x] Write automated address persistence and query tests.
 
 Optional:
-- [ ] Query by city, street and zip code prefix.
+- [x] Query by city, street and zip code prefix.
 - [ ] Implement count of customers by zip code in CustomerRepository in coordination with Jay after Customer.address exists.
-- [ ] Test implemented optional queries.
+- [x] Test implemented optional queries.
 
 ## Carl — Persistence lifecycle and validation
 
