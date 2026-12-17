@@ -23,45 +23,45 @@ class UserProfileRepositoryTest {
 
     @Test
     void persistsAndReloadsProfileWithGeneratedIdAndOptionalBio() {
-        UserProfile profile = repository.saveAndFlush(new UserProfile("Tuku", "+46701234567", null));
+        UserProfile profile = repository.saveAndFlush(new UserProfile("testuser1", "+46701234567", null));
         Long id = profile.getId();
         assertThat(id).isNotNull().isPositive();
         entityManager.clear();
 
-        UserProfile reloaded = repository.findById(id).orElseThrow();
-        assertThat(reloaded.getNickname()).isEqualTo("Tuku");
-        assertThat(reloaded.getPhoneNumber()).isEqualTo("+46701234567");
-        assertThat(reloaded.getBio()).isNull();
+        UserProfile reloadedProfile = repository.findById(id).orElseThrow();
+        assertThat(reloadedProfile.getNickname()).isEqualTo("testuser1");
+        assertThat(reloadedProfile.getPhoneNumber()).isEqualTo("+46701234567");
+        assertThat(reloadedProfile.getBio()).isNull();
 
-        reloaded.setNickname("Tuku Updated");
-        reloaded.setPhoneNumber("+46707654321");
-        reloaded.setBio("Backend engineer");
+        reloadedProfile.setNickname("testuser1updated");
+        reloadedProfile.setPhoneNumber("+46707654321");
+        reloadedProfile.setBio("Backend engineer");
         repository.flush();
         entityManager.clear();
 
-        UserProfile updated = repository.findById(id).orElseThrow();
-        assertThat(updated.getNickname()).isEqualTo("Tuku Updated");
-        assertThat(updated.getPhoneNumber()).isEqualTo("+46707654321");
-        assertThat(updated.getBio()).isEqualTo("Backend engineer");
+        UserProfile updatedProfile = repository.findById(id).orElseThrow();
+        assertThat(updatedProfile.getNickname()).isEqualTo("testuser1updated");
+        assertThat(updatedProfile.getPhoneNumber()).isEqualTo("+46707654321");
+        assertThat(updatedProfile.getBio()).isEqualTo("Backend engineer");
     }
 
     @Test
     void acceptsMaximumFieldLengths() {
-        UserProfile saved = repository.saveAndFlush(
+        UserProfile savedProfile = repository.saveAndFlush(
                 new UserProfile("n".repeat(100), "1".repeat(100), "b".repeat(500)));
         entityManager.clear();
 
-        UserProfile reloaded = repository.findById(saved.getId()).orElseThrow();
-        assertThat(reloaded.getNickname()).hasSize(100);
-        assertThat(reloaded.getPhoneNumber()).hasSize(100);
-        assertThat(reloaded.getBio()).hasSize(500);
+        UserProfile reloadedProfile = repository.findById(savedProfile.getId()).orElseThrow();
+        assertThat(reloadedProfile.getNickname()).hasSize(100);
+        assertThat(reloadedProfile.getPhoneNumber()).hasSize(100);
+        assertThat(reloadedProfile.getBio()).hasSize(500);
     }
 
     @ParameterizedTest
     @CsvSource({"nickname", "phoneNumber"})
-    void rejectsNullMandatoryFields(String field) {
-        UserProfile profile = new UserProfile("Tuku", "0701234567", null);
-        if (field.equals("nickname")) {
+    void rejectsNullMandatoryFields(String fieldName) {
+        UserProfile profile = new UserProfile("testuser1", "0701234567", null);
+        if (fieldName.equals("nickname")) {
             profile.setNickname(null);
         } else {
             profile.setPhoneNumber(null);
@@ -73,13 +73,13 @@ class UserProfileRepositoryTest {
 
     @ParameterizedTest
     @CsvSource({"nickname,101", "phoneNumber,101", "bio,501"})
-    void rejectsValuesExceedingColumnLengths(String field, int length) {
-        UserProfile profile = new UserProfile("Tuku", "0701234567", null);
-        switch (field) {
-            case "nickname" -> profile.setNickname("n".repeat(length));
-            case "phoneNumber" -> profile.setPhoneNumber("1".repeat(length));
-            case "bio" -> profile.setBio("b".repeat(length));
-            default -> throw new IllegalArgumentException(field);
+    void rejectsValuesExceedingColumnLengths(String fieldName, int invalidLength) {
+        UserProfile profile = new UserProfile("testuser1", "0701234567", null);
+        switch (fieldName) {
+            case "nickname" -> profile.setNickname("n".repeat(invalidLength));
+            case "phoneNumber" -> profile.setPhoneNumber("1".repeat(invalidLength));
+            case "bio" -> profile.setBio("b".repeat(invalidLength));
+            default -> throw new IllegalArgumentException(fieldName);
         }
 
         assertThatThrownBy(() -> repository.saveAndFlush(profile))
@@ -88,56 +88,56 @@ class UserProfileRepositoryTest {
 
     @Test
     void findsAllProfilesWithExactNicknameIncludingDuplicates() {
-        UserProfile first = repository.save(new UserProfile("Tuku", "111", null));
-        UserProfile second = repository.save(new UserProfile("Tuku", "222", null));
-        repository.save(new UserProfile("TukuOther", "333", null));
+        UserProfile profileWithSharedNickname = repository.save(new UserProfile("testuser1", "111", null));
+        UserProfile anotherProfileWithSharedNickname = repository.save(new UserProfile("testuser1", "222", null));
+        repository.save(new UserProfile("testuser1other", "333", null));
         flushAndClear();
 
-        assertThat(repository.findByNickname("Tuku")).extracting(UserProfile::getId)
-                .containsExactlyInAnyOrder(first.getId(), second.getId());
+        assertThat(repository.findByNickname("testuser1")).extracting(UserProfile::getId)
+                .containsExactlyInAnyOrder(profileWithSharedNickname.getId(), anotherProfileWithSharedNickname.getId());
         assertThat(repository.findByNickname("Missing")).isEmpty();
     }
 
     @Test
     void findsProfilesContainingPhoneNumberFragment() {
-        UserProfile first = repository.save(new UserProfile("First", "0701234567", null));
-        UserProfile second = repository.save(new UserProfile("Second", "0801239999", null));
-        repository.save(new UserProfile("Other", "0709999999", null));
+        UserProfile profileWithMatchingPhoneFragment = repository.save(new UserProfile("testuser1", "0701234567", null));
+        UserProfile anotherProfileWithMatchingPhoneFragment = repository.save(new UserProfile("testusers2", "0801239999", null));
+        repository.save(new UserProfile("testuser3", "0709999999", null));
         flushAndClear();
 
         assertThat(repository.findByPhoneNumberContaining("123")).extracting(UserProfile::getId)
-                .containsExactlyInAnyOrder(first.getId(), second.getId());
+                .containsExactlyInAnyOrder(profileWithMatchingPhoneFragment.getId(), anotherProfileWithMatchingPhoneFragment.getId());
         assertThat(repository.findByPhoneNumberContaining("555")).isEmpty();
     }
 
     @Test
     void findsProfilesWithNonNullBio() {
-        UserProfile withBio = repository.save(new UserProfile("First", "111", "Hello"));
-        UserProfile emptyBio = repository.save(new UserProfile("Second", "222", ""));
-        repository.save(new UserProfile("Other", "333", null));
+        UserProfile profileWithBio = repository.save(new UserProfile("testuser1", "111", "Hello"));
+        UserProfile profileWithEmptyBio = repository.save(new UserProfile("testusers2", "222", ""));
+        repository.save(new UserProfile("testuser3", "333", null));
         flushAndClear();
 
         assertThat(repository.findByBioIsNotNull()).extracting(UserProfile::getId)
-                .containsExactlyInAnyOrder(withBio.getId(), emptyBio.getId());
+                .containsExactlyInAnyOrder(profileWithBio.getId(), profileWithEmptyBio.getId());
     }
 
     @Test
     void findsProfilesByNicknamePrefix() {
-        UserProfile first = repository.save(new UserProfile("Tuku", "111", null));
-        UserProfile second = repository.save(new UserProfile("Turtle", "222", null));
-        repository.save(new UserProfile("OtherTu", "333", null));
+        UserProfile profileWithMatchingPrefix = repository.save(new UserProfile("testuser1", "111", null));
+        UserProfile anotherProfileWithMatchingPrefix = repository.save(new UserProfile("testusers2", "222", null));
+        repository.save(new UserProfile("othertestuser", "333", null));
         flushAndClear();
 
-        assertThat(repository.findByNicknameStartingWith("Tu")).extracting(UserProfile::getId)
-                .containsExactlyInAnyOrder(first.getId(), second.getId());
+        assertThat(repository.findByNicknameStartingWith("testuser")).extracting(UserProfile::getId)
+                .containsExactlyInAnyOrder(profileWithMatchingPrefix.getId(), anotherProfileWithMatchingPrefix.getId());
         assertThat(repository.findByNicknameStartingWith("Missing")).isEmpty();
     }
 
     @Test
     void countsProfilesByPhoneNumberPrefix() {
-        repository.save(new UserProfile("First", "+4670111", null));
-        repository.save(new UserProfile("Second", "+4670222", null));
-        repository.save(new UserProfile("Other", "00+4670333", null));
+        repository.save(new UserProfile("testuser1", "+4670111", null));
+        repository.save(new UserProfile("testusers2", "+4670222", null));
+        repository.save(new UserProfile("testuser3", "00+4670333", null));
         flushAndClear();
 
         assertThat(repository.countByPhoneNumberStartingWith("+4670")).isEqualTo(2);
