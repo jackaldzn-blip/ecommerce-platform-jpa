@@ -30,9 +30,9 @@ Required:
 - [ ] Coordinate reviews and final schema verification and submission.
 
 Optional:
-- [x] Implement cascade persistence/deletion and orphan removal for both associations, with automated tests.
+- [x] Automatically save and delete associated records with the customer, and delete records when their association is removed; cover both associations with automated tests.
 
-Relationship implementation: Customer owns both unique join columns. Address is mandatory; profile is optional. Both associations use cascade ALL and orphan removal because the associated records are exclusively owned in this workshop. Nine persistence tests cover foreign keys, optionality, uniqueness, cascade deletion and orphan removal. Java 25 Maven CI passed for the implementation (GitHub Actions run 50032302857); PR #4 awaits peer review and integration. Tuku owns the inverse mapping; Carl owns timestamp and validation changes.
+Relationship implementation: Customer stores both unique foreign keys. Address is mandatory; profile is optional. Saving or deleting a customer also saves or deletes its associated records. Removing or replacing an association deletes the previous associated record, since each address and profile belongs to one customer in this workshop. Nine persistence tests cover foreign keys, optional associations, uniqueness and automatic deletion. Java 25 Maven CI passed for the implementation (GitHub Actions run 50032302857); PR #4 awaits peer review and integration. Tuku implements the reference from UserProfile back to Customer; Carl implements timestamps and validation.
 
 ## Jay — Customer
 

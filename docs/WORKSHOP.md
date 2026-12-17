@@ -146,8 +146,7 @@ Map the classes to database tables using JPA annotations. Apply the appropriate 
 - **Optional: Cascading & Lifecycle**:
     - Configure both relationships so that persistence operations (like save and delete) propagate from `Customer` to
       the associated entities.
-    - Ensure that if an associated entity is removed from the `Customer`, it is also deleted from the database (orphan
-      removal).
+    - Ensure that if an associated entity is removed from the `Customer`, it is also deleted from the database.
 
 ## Repository Layer Requirements
 
