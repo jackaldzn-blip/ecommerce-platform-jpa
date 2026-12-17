@@ -8,7 +8,7 @@ This is the single task checklist. Everyone implements and tests their own work,
 | --- | --- | --- | --- |
 | Anas | @jackaldzn-blip | feature/jpa-part1-relationships | Setup, owning-side mappings, association lifecycle, integration |
 | Jay | @JayB111 | feature/jpa-part1-customer | Customer entity and repository |
-| Tuku | @tukue | feature/jpa-part1-user-profile | UserProfile entity and repository |
+| Tuku | @tukue | feature/part1-user-profile | UserProfile entity and repository |
 | Padma | @Padmaqaauto | feature/jpa-part1-address | Address entity and repository |
 | Carl | @Matojotam | feature/jpa-part1-lifecycle-validation | Customer creation timestamp and entity validation |
 
@@ -47,15 +47,17 @@ Optional:
 ## Tuku — UserProfile
 
 Required:
-- [ ] Map user_profiles table, IDENTITY primary key, mandatory nickname and phoneNumber (100), optional bio (500).
-- [ ] Implement UserProfileRepository extending JpaRepository<UserProfile, Long>.
-- [ ] Query by nickname and partial phone number; nickname is not specified as unique, so allow multiple results.
-- [ ] Write automated profile persistence and query tests.
+- [x] Map user_profiles table, IDENTITY primary key, mandatory nickname and phoneNumber (100), optional bio (500).
+- [x] Implement UserProfileRepository extending JpaRepository<UserProfile, Long>.
+- [x] Query by nickname and partial phone number; nickname is not specified as unique, so allow multiple results.
+- [x] Write automated profile persistence and query tests.
 
 Optional:
 - [ ] Add inverse One-to-One using mappedBy = "profile" after Anas adds Customer.profile; test navigation.
-- [ ] Query non-null bio, nickname prefix, count by phone prefix; test these queries.
+- [x] Query non-null bio, nickname prefix, count by phone prefix; test these queries.
 - Profile creation-date query is conditional and not applicable to the specified model (no createdAt field).
+
+Verification: `bash ./mvnw clean verify` passed on Java 25 (13 tests total, including 12 profile tests; no failures/errors/skips). Profile tests cover persistence and updates, duplicate nicknames, required and optional queries, null constraints and column length boundaries. The inverse relationship awaits Jay's Customer entity and Anas's owning-side mapping.
 
 ## Padma — Address
 
