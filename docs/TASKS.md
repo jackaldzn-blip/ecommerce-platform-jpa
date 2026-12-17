@@ -86,7 +86,7 @@ Required:
 - [x] Verify mandatory fields, lengths and unique email against the database schema with automated tests.
 
 Team enhancement:
-- [ ] Add appropriate Jakarta Bean Validation annotations to the three entities, aligned with the workshop constraints; test invalid values. Coordinate changes with entity owners. Do not duplicate their column mappings.
+- [x] Add appropriate Jakarta Bean Validation annotations to the three entities, aligned with the workshop constraints; test invalid values. Coordinate changes with entity owners. Do not duplicate their column mappings.
 
 ## Implementation and merge order
 

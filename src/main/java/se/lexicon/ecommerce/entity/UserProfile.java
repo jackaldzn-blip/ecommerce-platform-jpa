@@ -7,6 +7,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "user_profiles")
@@ -16,12 +18,18 @@ public class UserProfile {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank
+    @Size(max = 100)
     @Column(nullable = false, length = 100)
     private String nickname;
 
+
+    @NotBlank
+    @Size(max = 100)
     @Column(name = "phone_number", nullable = false, length = 100)
     private String phoneNumber;
 
+    @Size(max = 500)
     @Column(length = 500)
     private String bio;
 

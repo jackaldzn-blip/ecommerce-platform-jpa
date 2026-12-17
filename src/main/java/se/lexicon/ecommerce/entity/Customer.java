@@ -5,6 +5,10 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
 import java.time.Instant;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 @Entity
 @Table(name = "customers")
 @Getter
@@ -14,10 +18,21 @@ public class Customer {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+
+    @NotBlank
+    @Size(max = 100)
     @Column(nullable = false, length = 100)
     private String firstName;
+
+    @NotBlank
+    @Size(max = 100)
     @Column(nullable = false, length = 100)
     private String lastName;
+
+    @NotBlank
+    @Email
+    @Size(max = 150)
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 

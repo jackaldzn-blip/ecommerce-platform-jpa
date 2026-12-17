@@ -1,5 +1,6 @@
 package se.lexicon.ecommerce.repository;
 
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -23,6 +24,9 @@ class CustomerRepositoryTest {
 
     @Autowired
     private CustomerRepository customerRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private Customer createCustomer(String firstName,
                                     String lastName,
@@ -159,25 +163,32 @@ class CustomerRepositoryTest {
 
     @Test
     void shouldPreserveCreatedAtWhenCustomerIsUpdated() {
-        // Arrange
+
         Customer customer = createCustomer(
                 "Anna", "Rose", "anna@example.com"
         );
 
         Instant originalCreatedAt = customer.getCreatedAt();
+        Long customerId = customer.getId();
 
-        // Act
         customer.setFirstName("Emma");
-
         customerRepository.saveAndFlush(customer);
 
-        // Fetch updated customer from database
+        // Clear the persistence context
+        entityManager.clear();
+
+        // Fetch customer again from database
         Customer updatedCustomer = customerRepository
-                .findById(customer.getId())
+                .findById(customerId)
                 .orElseThrow();
 
-        // Assert
-        assertEquals(originalCreatedAt, updatedCustomer.getCreatedAt());
+        assertTrue(
+                Math.abs(java.time.Duration.between(
+                        originalCreatedAt,
+                        updatedCustomer.getCreatedAt()
+                ).toNanos()) <= 1_000,
+                "createdAt should remain unchanged after updating the customer"
+        );
     }
 
     @ParameterizedTest
@@ -200,7 +211,7 @@ class CustomerRepositoryTest {
 
         assertThatThrownBy(() ->
                 customerRepository.saveAndFlush(customer)
-        ).isInstanceOf(DataIntegrityViolationException.class);
+        ).isInstanceOf(jakarta.validation.ConstraintViolationException.class);
     }
 
     @Test
@@ -209,7 +220,11 @@ class CustomerRepositoryTest {
 
         customer.setFirstName("A".repeat(100));
         customer.setLastName("B".repeat(100));
-        customer.setEmail("a".repeat(138) + "@example.com");
+        String maxLengthEmail = "a".repeat(63) + "@"
+                + "b".repeat(63) + "."
+                + "c".repeat(18) + ".com";
+
+        customer.setEmail(maxLengthEmail);
         customer.setAddress(
                 new Address("Main Street 1", "Stockholm", "111 22")
         );
@@ -245,13 +260,18 @@ class CustomerRepositoryTest {
                     customer.setFirstName("A".repeat(invalidLength));
             case "lastName" ->
                     customer.setLastName("B".repeat(invalidLength));
-            case "email" ->
-                    customer.setEmail("a".repeat(139) + "@example.com");
+            case "email" -> {
+                String tooLongEmail = "a".repeat(63) + "@"
+                        + "b".repeat(63) + "."
+                        + "c".repeat(19) + ".com";
+
+                customer.setEmail(tooLongEmail);
+            }
         }
 
         assertThatThrownBy(() ->
                 customerRepository.saveAndFlush(customer)
-        ).isInstanceOf(DataIntegrityViolationException.class);
+        ).isInstanceOf(jakarta.validation.ConstraintViolationException.class);
     }
 
     @Test
