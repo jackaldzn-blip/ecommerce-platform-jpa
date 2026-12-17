@@ -20,7 +20,7 @@ We agreed to keep the repository simple, use one central task checklist instead 
 
 | Member | Assigned responsibility |
 | --- | --- |
-| Anas (team lead) | Project setup, JPA relationships and lifecycle, integration, verification and reporting. |
+| Anas | Project setup, JPA relationships and lifecycle, integration, verification and reporting. |
 | Jay | Customer entity, CustomerRepository, required and optional customer queries, and automated tests. |
 | Tuku | UserProfile entity and repository, profile queries, inverse one-to-one mapping and automated tests. |
 | Padma | Address entity and repository, address queries, customer count by zip code and automated tests. |
